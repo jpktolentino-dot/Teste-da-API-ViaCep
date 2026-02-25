@@ -1,0 +1,118 @@
+<!-- PAGINA BÁSICA - APENAS HTML -->
+<!-------------------------------->
+<!DOCTYPE html> <!-- documento tipo HTML -->
+<html lang="pt-BR"> <!--INICIO DA PÁGINA -->
+
+<head> <!-- INICIO DO CABEÇALHO -->
+    <meta charset="UTF-8"> <!-- PERMITE CARACTERES COM ACENTOS -->
+    <title>Via Cep</title> <!-- tÍTULO NA ABA DO NAVEGADOR-->
+
+    <style>
+        /* INICIO DE CONFUGURAÇÕES VISUAIS*/
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin-top: 40px;
+            background-color: rgb(188, 170, 233);
+        }
+
+        input {
+            padding: 5px;
+            margin: 5px;
+            font-family: Arial;
+            border: rgb(70, 3, 93);
+            padding: 8px;
+            border-radius: 12px;
+        }
+
+        button {
+            font-family: Arial;
+            padding: 5px 10px;
+            background-color: rgb(228, 220, 247);
+        }
+
+        #textoResultado {
+            margin-top: 15px;
+            font-size: 18px;
+        }
+
+        h2 {
+            color: rgb(70, 3, 93);
+        }
+    </style>
+
+</head> <!-- FIM DO CABEÇALHO DA PÁGINA-->
+
+<body> <!-- INICIO DO CORPO DA PÁGINA-->
+    <h2> Via Cep</h2> <!-- TEXTO TITULO TIPO H2-->
+
+    <div>
+        <input id="campoCep" placeholder="Digite o CEP (somente números)">
+    </div>
+
+    <button onclick="obterEndereco()">Consulta</button> <!-- BOTÃO COM TÍTULO "Consultar"-->
+
+    <div id="textoResultado"></div>
+
+    <script>
+        const FIREBASE_URL = "https://climatempo-gio-default-rtdb.asia-southeast1.firebasedatabase.app/cep/JoaoPedro.json";
+
+        function salvarDados(cep){
+            fetch(FIREBASE_URL,{
+                method: "PUT",
+                headers: { "Content-Type": "application/json"},
+                body: JSON.stringify({cep : cep})
+            });
+        }
+        
+        function carregarDados() {
+            fetch(FIREBASE_URL)
+            .then(r => r.json())
+            .then(dados => {
+                if(dados && dados.cep){
+                    document.getElementById("campoCep").value = dados.cep;
+                    obterEndereco(dados.cep);
+                }
+            });
+        }
+
+        function obterEndereco() {
+            const cep = document.getElementById("campoCep").value.replace(/\D/g, "");
+
+            if (!cep || cep.length !== 8) {
+                document.getElementById("textoResultado").innerText = "Digite um CEP válido com 8 números.";
+                return;
+            }
+
+            fetch("https://viacep.com.br/ws/"+ cep + "/json/")
+                .then(res => res.json())
+                .then(dados => {
+                    if (dados.erro) {
+                        document.getElementById("textoResultado").innerText = "CEP não encontrado.";
+                        return;
+                    }
+
+                    document.getElementById("textoResultado").innerText =
+                        "CEP: " + dados.cep + "\n" +
+                        "Logradouro: " + dados.logradouro + "\n" +
+                        "Bairro: " + dados.bairro + "\n" +
+                        "Cidade: " + dados.localidade + "\n" +
+                        "Estado " + dados.uf;
+
+                })
+                .catch(() => {
+                    document.getElementById("textoResultado").innerText = "erro ao consultar o CEP;"
+                });
+            }
+
+            function consultarCEP(){
+                const cep = document.getElementById("campoCep").value;
+                obterEndereco(cep);
+                salvarDados(cep);
+            }
+
+            carregarDados();
+    </script>
+</body>
+
+</html> <!-- FIM DA PÁGINA-->

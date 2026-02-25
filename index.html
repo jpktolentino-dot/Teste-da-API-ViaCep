@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projeto</title>
+    <style>
+        body{
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .cadastro{
+            width: 300px;
+            border-radius: 10px;
+            background-color: rgb(255, 247, 0);
+            display: grid;
+            justify-content: space-between;
+            border-color: black;
+            padding: 30px;
+            box-sizing: border-box;
+            margin-top: 100px;
+            position: relative;
+            border-style: 10px;
+            
+        }
+        .cadastro h1{
+            margin-left: 50px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cadastro">
+        <h1>Correio Cep</h1>
+        <p>Buscar Cep</p>
+        <input type="text" name="cep" id="cep">
+        <div id="resultado" style="margin-top: 20px; font-weight: bold;"></div>
+         <button style="color:white ; margin-top: 40px; margin-left: 20px; height: 30px; background-color: rgb(34, 34, 255); border-radius: 10px;border-style: none;" id="btnCadastrar">Buscar</button>
+    </div>
+</body>
+</html>
+
+<script>
+    // 1. Mapeia os elementos do HTML
+    const btnBuscar = document.querySelector('#btnCadastrar');
+    const inputCep = document.querySelector('#cep');
+    const displayResultado = document.querySelector('#resultado');
+
+    // 2. Cria a função que busca o CEP
+    async function buscarCep() {
+        const cep = inputCep.value.replace(/\D/g, ''); // Remove traços ou pontos
+        
+        if (cep.length !== 8) {
+            alert('Por favor, digite um CEP válido com 8 dígitos.');
+            return;
+        }
+
+        try {
+            // Faz a requisição para a API
+            const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+            const data = await response.json();
+
+            if (data.erro) {
+                displayResultado.innerHTML = "CEP não encontrado.";
+            } else {
+                // 3. Exibe os dados na tela
+                displayResultado.innerHTML = `
+                    Logradouro: ${data.logradouro}<br>
+                    Bairro: ${data.bairro}<br>
+                    Cidade: ${data.localidade} - ${data.uf}
+                `;
+            }
+        } catch (error) {
+            console.error('Erro ao buscar CEP:', error);
+            alert('Erro ao consultar o serviço.');
+        }
+    }
+
+    // 4. Adiciona o evento de clique ao botão
+    btnBuscar.addEventListener('click', buscarCep);
+</script>
